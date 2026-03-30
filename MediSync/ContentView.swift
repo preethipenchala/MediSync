@@ -9,10 +9,12 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var coordinator: AppCoordinator
-    
+
     var body: some View {
         Group {
-            if coordinator.showOnboarding {
+            if coordinator.showSplash {
+                SplashView()
+            } else if coordinator.showOnboarding {
                 OnboardingView()
             } else if !coordinator.isLoggedIn {
                 AuthView()
@@ -20,6 +22,7 @@ struct ContentView: View {
                 MainTabView()
             }
         }
+        .animation(.easeInOut, value: coordinator.showSplash)
         .animation(.easeInOut, value: coordinator.isLoggedIn)
         .animation(.easeInOut, value: coordinator.showOnboarding)
     }

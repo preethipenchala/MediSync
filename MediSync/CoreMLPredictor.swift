@@ -16,26 +16,20 @@ final class CoreMLPredictor {
     }
 
     /// Example generic prediction API
-    func predict(features: [String: Any]) async throws -> [String: Any] {
+    func predict(features: [String: MLFeatureValue]) async throws -> [String: MLFeatureValue] {
         guard let model = model else {
             throw PredictorError.modelNotFound
         }
 
-        return try await withCheckedThrowingContinuation { cont in
-            DispatchQueue.global(qos: .userInitiated).async {
-                do {
-                    let input = try MLDictionaryFeatureProvider(dictionary: features)
-                    let out = try model.prediction(from: input)
-                    var result: [String: Any] = [:]
-                    for key in out.featureNames {
-                        result[key] = out.featureValue(for: key)?.value
-                    }
-                    cont.resume(returning: result)
-                } catch {
-                    cont.resume(throwing: error)
-                }
+        let input = try MLDictionaryFeatureProvider(dictionary: features as [String: NSObject])
+        let output = try await model.prediction(from: input)
+        var result: [String: MLFeatureValue] = [:]
+        for key in output.featureNames {
+            if let value = output.featureValue(for: key) {
+                result[key] = value
             }
         }
+        return result
     }
 }
 

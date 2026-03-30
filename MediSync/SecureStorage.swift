@@ -27,14 +27,14 @@ struct SecureStorage {
         guard let data = value.data(using: .utf8) else { return }
         do {
             let encrypted = try encryptAndEncode(data)
-            KeychainManager.shared.saveData(encrypted, forKey: key)
+            KeychainManager.shared.saveDataPublic(encrypted, forKey: key)
         } catch {
             print("❌ SecureStorage: encrypt failed: \(error)")
         }
     }
 
     static func getString(forKey key: String) -> String? {
-        guard let encrypted = KeychainManager.shared.getData(forKey: key) else { return nil }
+        guard let encrypted = KeychainManager.shared.getDataPublic(forKey: key) else { return nil }
         do {
             let decrypted = try decodeAndDecrypt(encrypted)
             return String(data: decrypted, encoding: .utf8)
